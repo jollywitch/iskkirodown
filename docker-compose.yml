@@ -1,0 +1,6 @@
+services:
+  web:
+    image: jollywitch/iskkirodown:latest
+    ports:
+      - "53535:53535"
+    restart: unless-stopped
