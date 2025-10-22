@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>is kkiro server down?</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 50px;
+        }
+        .title {
+            color: black;
+            font-weight: bold;
+            font-size: 50px;
+            margin-bottom: 20px;
+        }
+        .status {
+            font-size: 40px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .player-count {
+            font-size: 25px;
+            margin: 15px 0;
+        }
+        .player-names {
+            font-size: 20px;
+            margin: 15px 0;
+            color: #2c7a2c;
+        }
+        .update-info {
+            font-size: 14px;
+            color: #666;
+            margin-top: 30px;
+        }
+        .loading {
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="title">is kkiro server down?</div>
+    
+    <div id="status" class="status">로딩 중...</div>
+    
+    <div id="playerCount" class="player-count"></div>
+    
+    <div id="playerNames" class="player-names"></div>
+    
+    <div class="update-info">
+        <span id="lastUpdate">마지막 업데이트: -</span><br>
+    </div>
+
+    <script>
+        let updateInterval;
+        
+        function updateData() {
+            document.body.classList.add('loading');
+            
+            fetch('/data')
+                .then(response => response.json())
+                .then(data => {
+                    // 서버 상태 표시
+                    const statusDiv = document.getElementById('status');
+                    if (data.serverFlag) {
+                        statusDiv.textContent = 'YES';
+                        statusDiv.style.color = data.color;
+                    } else {
+                        statusDiv.textContent = 'NO';
+                        statusDiv.style.color = data.color;
+                    }
+                    
+                    // 플레이어 수 표시
+                    const playerCountDiv = document.getElementById('playerCount');
+                    if (data.online !== null) {
+                        playerCountDiv.textContent = `${data.online}/${data.onlineMax} 명 접속 중`;
+                        playerCountDiv.style.color = data.color;
+                    } else {
+                        playerCountDiv.textContent = '';
+                    }
+                    
+                    // 플레이어 이름 표시
+                    const playerNamesDiv = document.getElementById('playerNames');
+                    if (data.names && data.names.length > 0) {
+                        playerNamesDiv.textContent = data.names.join(', ');
+                    } else {
+                        playerNamesDiv.textContent = '';
+                    }
+                    
+                    // 업데이트 시간 표시
+                    const now = new Date();
+                    const timeString = now.toLocaleTimeString('ko-KR');
+                    document.getElementById('lastUpdate').textContent = `마지막 업데이트: ${timeString}`;
+                    
+                    document.body.classList.remove('loading');
+                })
+                .catch(error => {
+                    console.error('데이터 가져오기 실패:', error);
+                    document.getElementById('status').textContent = '에러 발생';
+                    document.getElementById('status').style.color = 'orange';
+                    document.body.classList.remove('loading');
+                });
+        }
+        
+        // 페이지 로드 시 즉시 실행
+        updateData();
+        
+        // 5초마다 자동 갱신 (밀리초 단위: 5000 = 5초)
+        updateInterval = setInterval(updateData, 5000);
+    </script>
+</body>
+</html>
